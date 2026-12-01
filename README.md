@@ -10,7 +10,7 @@
 
 Katabasis is an interactive visual guide to 33 deep learning optimizers — from plain SGD to Schedule-Free AdamW. Each optimizer is a different strategy for the same heroic task: navigate a treacherous loss surface, avoid the traps (saddle points, sharp minima, vanishing gradients), and reach the bottom.
 
-**[Live Demo →](https://your-username.github.io/Katabasis)**
+**[Live Demo →](https://ruiyli.github.io/Katabasis)**
 
 ---
 
