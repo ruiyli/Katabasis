@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head><body style="padding:32px;max-width:900px;margin:0 auto;">
+<h2 style="font-family:Inter;color:#111827;margin-bottom:20px;">Step Animation — Adam</h2>
+<div id="c"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="js/step-animations.js"></script>
+<script src="js/viz.js"></script>
+<script>
+const cfg = STEP_ANIMATIONS['adam'];
+document.getElementById('c').innerHTML = `
+  <div class="step-animation">
+    <h3>Step-by-Step Visualization</h3>
+    <div class="step-progress" id="step-progress-test">
+      ${cfg.steps.map((s,i)=>`<div class="step-dot${i===0?' active':''}" title="${s.label}"></div>`).join('')}
+    </div>
+    <div class="step-viz-container">
+      <div class="step-canvas-wrap">
+        <canvas id="step-canvas-test" width="520" height="300"></canvas>
+      </div>
+      <div class="step-info">
+        <div id="step-formula-test" class="step-formula"></div>
+        <div class="step-controls">
+          <button class="step-btn" onclick="sa.prev()">◀ Prev</button>
+          <span id="step-counter-test" class="step-counter">1/5</span>
+          <button class="step-btn" onclick="sa.next()">Next ▶</button>
+          <button class="step-btn primary" onclick="sa.play()">▶ Auto</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+const sa = new StepAnimation(
+  document.getElementById('step-canvas-test'),
+  document.getElementById('step-formula-test'),
+  document.getElementById('step-counter-test'),
+  cfg
+);
+</script></body></html>

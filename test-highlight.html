@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="css/style.css">
+<style>body{padding:20px;max-width:700px;margin:0 auto;}</style>
+</head><body>
+<div id="test"></div>
+<script src="js/data.js"></script>
+<script>
+// Copy the highlightPython function from app.js
+function highlightPython(code) {
+    const tokens = [
+      { type: 'com', re: /#[^\n]*/y },
+      { type: 'str', re: /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/y },
+      { type: 'kw',  re: /\b(?:class|def|return|if|else|elif|for|in|import|from|as|with|not|and|or|True|False|None|lambda|yield|pass|raise|try|except)\b/y },
+      { type: 'self', re: /\bself\b/y },
+      { type: 'fn',  re: /\b(?:np|numpy|math)\b/y },
+      { type: 'num', re: /\b\d+(?:\.\d+)?(?:e[-+]?\d+)?\b/y },
+    ];
+    let out = '', i = 0;
+    while (i < code.length) {
+      let matched = false;
+      for (const t of tokens) {
+        t.re.lastIndex = i;
+        const m = t.re.exec(code);
+        if (m && m.index === i) {
+          const esc = m[0].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          out += '<span class="' + t.type + '">' + esc + '</span>';
+          i = m[0].length + i;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        const ch = code[i];
+        out += ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch;
+        i++;
+      }
+    }
+    return out;
+}
+
+// Find Adam's pytorchCode
+const adam = OPTIMIZERS.find(o => o.id === 'adam');
+const code = adam.pytorchCode;
+const highlighted = highlightPython(code);
+
+document.getElementById('test').innerHTML = '<div class="code-block">' +
+  '<div class="code-header"><div class="lang-label">Python · numpy</div>' +
+  '<button class="copy-btn">Copy</button></div>' +
+  '<div class="code-body"><pre>' + highlighted + '</pre></div></div>';
+</script>
+</body></html>

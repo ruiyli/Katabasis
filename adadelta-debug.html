@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Adadelta Debug Test</title>
+<style>
+body { font-family: sans-serif; margin: 20px; }
+#container { width: 600px; height: 400px; border: 2px solid blue; }
+#conv-canvas { border: 1px solid red; }
+#log { font-family: monospace; font-size: 12px; white-space: pre; background: #f5f5f5; padding: 10px; height: 300px; overflow: auto; }
+</style>
+</head>
+<body>
+<h2>Adadelta Debug Test</h2>
+<div id="container"></div>
+<canvas id="conv-canvas" width="260" height="200"></canvas>
+<div>Step: <span id="stepcount">0</span></div>
+<button onclick="startTest()">Start</button>
+<div id="log"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/viz-configs.js"></script>
+<script src="js/loss-functions.js"></script>
+<script src="js/implementations.js"></script>
+<script src="js/viz.js"></script>
+
+<script>
+function log(msg) {
+  document.getElementById('log').textContent += msg + '\n';
+  document.getElementById('log').scrollTop = 999999;
+}
+
+function startTest() {
+  log('Starting Adadelta test...');
+  const container = document.getElementById('container');
+  
+  // Mirror initViz logic exactly
+  const vc = VIZ_CONFIGS['adadelta'];
+  log('vc: ' + JSON.stringify(vc));
+  
+  const opt = OPTIMIZERS.find(o => o.id === 'adadelta');
+  log('opt: ' + opt.id + ', impl: ' + opt.impl);
+  
+  const p = { rho: 0.95, eps: 1e-6 };
+  const viz = new OptimizerViz3D(container, 'double_well', 'adadelta', p);
+  viz.maxSteps = 1500;
+  viz.animSpeed = 5;
+  
+  let frameCount = 0;
+  viz.onStep = (step, traj) => {
+    document.getElementById('stepcount').textContent = step;
+    frameCount++;
+    const cc = document.getElementById('conv-canvas');
+    viz.drawConvergenceChart(cc, step);
+    if (frameCount <= 5 || frameCount % 20 === 0) {
+      const pt = traj[step];
+      const loss = LOSS_FUNCTIONS.double_well.f(pt.x, pt.y);
+      log('frame ' + frameCount + ' step=' + step + ' x=' + pt.x.toFixed(4) + ' loss=' + loss.toFixed(6));
+    }
+  };
+  
+  viz.onDone = () => {
+    log('DONE! total frames=' + frameCount + ' total steps=' + viz.trajectory.length);
+  };
+  
+  log('Calling reset(2.0, 1.5)...');
+  viz.reset(2.0, 1.5);
+  log('trajectory.length = ' + viz.trajectory.length);
+  log('step = ' + viz.step);
+  log('Calling play()...');
+  viz.play();
+}
+</script>
+</body>
+</html>

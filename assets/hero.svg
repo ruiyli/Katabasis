@@ -1,0 +1,455 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500" width="1400" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   style="stop-color:#020408"/>
+      <stop offset="45%"  style="stop-color:#050a18"/>
+      <stop offset="100%" style="stop-color:#0a1428"/>
+    </linearGradient>
+    <radialGradient id="moon_halo" cx="78%" cy="11%" r="22%">
+      <stop offset="0%"   style="stop-color:#c8d8f8;stop-opacity:0.20"/>
+      <stop offset="100%" style="stop-color:#020408;stop-opacity:0"/>
+    </radialGradient>
+    <radialGradient id="pit_glow" cx="50%" cy="80%" r="28%">
+      <stop offset="0%"   style="stop-color:#1d4ed8;stop-opacity:0.55"/>
+      <stop offset="50%"  style="stop-color:#1e3a8a;stop-opacity:0.22"/>
+      <stop offset="100%" style="stop-color:#020408;stop-opacity:0"/>
+    </radialGradient>
+    <radialGradient id="torch_L" cx="47.8%" cy="39.6%" r="8%">
+      <stop offset="0%"   style="stop-color:#fde68a;stop-opacity:0.35"/>
+      <stop offset="100%" style="stop-color:#020408;stop-opacity:0"/>
+    </radialGradient>
+    <radialGradient id="torch_R" cx="52.2%" cy="39.6%" r="8%">
+      <stop offset="0%"   style="stop-color:#fde68a;stop-opacity:0.35"/>
+      <stop offset="100%" style="stop-color:#020408;stop-opacity:0"/>
+    </radialGradient>
+    <linearGradient id="surface_z" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   style="stop-color:#172050;stop-opacity:0"/>
+      <stop offset="100%" style="stop-color:#060e22;stop-opacity:0.80"/>
+    </linearGradient>
+    <filter id="f_blur"    x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="f_sm"      x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f_md"      x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"   result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f_lg"      x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10"  result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="f_drop"    x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="3" flood-color="#000918" flood-opacity="0.9"/>
+    </filter>
+    <pattern id="meander" x="0" y="0" width="48" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0,8 L6,8 L6,2 L18,2 L18,14 L12,14 L12,8 L24,8 L24,2 L36,2 L36,14 L30,14 L30,8 L48,8"
+            fill="none" stroke="#1e3878" stroke-width="1.5" opacity="0.75"/>
+    </pattern>
+    <clipPath id="surf_clip">
+      <polygon points="0,500 1400,500 1400,220 700,190 0,220"/>
+    </clipPath>
+  </defs>
+
+  <!-- ══════════ SKY ══════════ -->
+  <rect width="1400" height="500" fill="url(#sky)"/>
+  <rect width="1400" height="500" fill="url(#moon_halo)"/>
+
+  <!-- Milky Way band -->
+  <ellipse cx="940" cy="88" rx="420" ry="28"
+           fill="none" stroke="#1a2d60" stroke-width="32" opacity="0.22" filter="url(#f_blur)"/>
+
+  <!-- Stars — dim background -->
+  <g fill="#b0c8f0" opacity="0.55">
+    <circle cx="34"   cy="30"  r="0.7"/> <circle cx="68"   cy="14"  r="0.9"/> <circle cx="104"  cy="42"  r="0.6"/>
+    <circle cx="142"  cy="22"  r="0.8"/> <circle cx="178"  cy="58"  r="0.7"/> <circle cx="218"  cy="10"  r="1.0"/>
+    <circle cx="262"  cy="36"  r="0.6"/> <circle cx="308"  cy="52"  r="0.9"/> <circle cx="346"  cy="18"  r="0.7"/>
+    <circle cx="390"  cy="44"  r="0.8"/> <circle cx="436"  cy="26"  r="0.6"/> <circle cx="474"  cy="60"  r="0.9"/>
+    <circle cx="520"  cy="16"  r="0.7"/> <circle cx="558"  cy="38"  r="1.0"/> <circle cx="600"  cy="12"  r="0.6"/>
+    <circle cx="634"  cy="50"  r="0.8"/> <circle cx="668"  cy="28"  r="0.7"/> <circle cx="740"  cy="42"  r="0.9"/>
+    <circle cx="780"  cy="16"  r="0.6"/> <circle cx="820"  cy="56"  r="0.8"/> <circle cx="860"  cy="22"  r="1.0"/>
+    <circle cx="900"  cy="46"  r="0.7"/> <circle cx="940"  cy="12"  r="0.6"/> <circle cx="978"  cy="38"  r="0.9"/>
+    <circle cx="1018" cy="24"  r="0.7"/> <circle cx="1058" cy="52"  r="0.8"/> <circle cx="1098" cy="16"  r="0.6"/>
+    <circle cx="1138" cy="42"  r="1.0"/> <circle cx="1178" cy="28"  r="0.7"/> <circle cx="1218" cy="58"  r="0.9"/>
+    <circle cx="1258" cy="18"  r="0.6"/> <circle cx="1298" cy="44"  r="0.8"/> <circle cx="1338" cy="30"  r="0.7"/>
+    <circle cx="1370" cy="52"  r="0.9"/> <circle cx="52"   cy="78"  r="0.6"/> <circle cx="130"  cy="90"  r="0.8"/>
+    <circle cx="210"  cy="74"  r="0.7"/> <circle cx="290"  cy="88"  r="0.6"/> <circle cx="370"  cy="76"  r="0.9"/>
+    <circle cx="450"  cy="92"  r="0.7"/> <circle cx="530"  cy="78"  r="0.8"/> <circle cx="618"  cy="86"  r="0.6"/>
+    <circle cx="706"  cy="72"  r="0.9"/> <circle cx="786"  cy="84"  r="0.7"/> <circle cx="874"  cy="76"  r="0.6"/>
+    <circle cx="964"  cy="88"  r="0.8"/> <circle cx="1050" cy="74"  r="0.7"/> <circle cx="1134" cy="90"  r="0.9"/>
+    <circle cx="1222" cy="78"  r="0.6"/> <circle cx="1306" cy="86"  r="0.8"/> <circle cx="1382" cy="72"  r="0.7"/>
+  </g>
+  <!-- Stars — bright foreground -->
+  <g fill="#ffffff" opacity="0.95">
+    <circle cx="156"  cy="34"  r="1.5" filter="url(#f_sm)"/>
+    <circle cx="424"  cy="22"  r="1.6" filter="url(#f_sm)"/>
+    <circle cx="694"  cy="36"  r="1.4" filter="url(#f_sm)"/>
+    <circle cx="940"  cy="20"  r="1.7" filter="url(#f_sm)"/>
+    <circle cx="1192" cy="30"  r="1.5" filter="url(#f_sm)"/>
+    <circle cx="310"  cy="80"  r="1.3" filter="url(#f_sm)"/>
+    <circle cx="844"  cy="68"  r="1.4" filter="url(#f_sm)"/>
+    <circle cx="1308" cy="76"  r="1.3" filter="url(#f_sm)"/>
+  </g>
+
+  <!-- Moon -->
+  <circle cx="1092" cy="62" r="32" fill="#c8d8f8" opacity="0.12" filter="url(#f_blur)"/>
+  <circle cx="1092" cy="62" r="22" fill="#ddeeff" opacity="0.20" filter="url(#f_md)"/>
+  <circle cx="1092" cy="62" r="15" fill="#eef4ff" opacity="0.52"/>
+  <circle cx="1092" cy="62" r="15" fill="none" stroke="#b0ccee" stroke-width="0.9" opacity="0.6"/>
+  <circle cx="1086" cy="58" r="4"  fill="none" stroke="#bcd0ee" stroke-width="0.7" opacity="0.32"/>
+  <circle cx="1097" cy="68" r="2.5" fill="none" stroke="#bcd0ee" stroke-width="0.6" opacity="0.26"/>
+  <circle cx="1088" cy="70" r="1.6" fill="none" stroke="#bcd0ee" stroke-width="0.5" opacity="0.22"/>
+
+  <!-- ══════════ MOUNTAIN HORIZON ══════════ -->
+  <!-- Distant range -->
+  <path d="M0,212 Q70,174 140,185 Q220,196 300,165 Q370,136 440,154
+           Q510,172 578,148 Q640,126 700,144 Q760,162 826,148
+           Q890,132 958,152 Q1024,172 1086,152 Q1142,132 1200,152
+           Q1256,172 1310,158 Q1360,146 1400,162 L1400,218 L0,218 Z"
+        fill="#0c1d40" opacity="0.90"/>
+  <!-- Nearer ridge -->
+  <path d="M0,232 Q90,202 190,218 Q290,234 370,206 Q440,180 520,200
+           Q600,220 680,196 Q760,172 840,194 Q920,218 1000,196
+           Q1070,174 1140,196 Q1200,218 1270,200 Q1330,182 1400,206
+           L1400,238 L0,238 Z"
+        fill="#0e2148" opacity="0.95"/>
+
+  <!-- ══════════ GREEK TEMPLE ══════════ -->
+  <!-- Torch glow on background -->
+  <rect width="1400" height="500" fill="url(#torch_L)"/>
+  <rect width="1400" height="500" fill="url(#torch_R)"/>
+
+  <!-- Raking cornice shadows -->
+  <polygon points="554,120 700,80 846,120" fill="#08142a" opacity="0.7"/>
+  <!-- Pediment face -->
+  <polygon points="556,120 700,82 844,120" fill="#0c1c3c" stroke="#2a4a8a" stroke-width="1.2"/>
+  <!-- Cornice edges -->
+  <line x1="556" y1="120" x2="700" y2="82" stroke="#3a5a9a" stroke-width="1.1" opacity="0.7"/>
+  <line x1="844" y1="120" x2="700" y2="82" stroke="#3a5a9a" stroke-width="1.1" opacity="0.7"/>
+  <!-- Acroteria -->
+  <circle cx="700" cy="80" r="5.5" fill="#243c72" stroke="#5a7ab8" stroke-width="1" opacity="0.9"/>
+  <circle cx="700" cy="80" r="2.6" fill="#8aaae8" opacity="0.9"/>
+  <circle cx="556" cy="120" r="3.5" fill="#1e3060" stroke="#445e9a" stroke-width="0.8" opacity="0.7"/>
+  <circle cx="844" cy="120" r="3.5" fill="#1e3060" stroke="#445e9a" stroke-width="0.8" opacity="0.7"/>
+
+  <!-- Entablature: architrave + frieze + cornice -->
+  <!-- Cornice (top) -->
+  <rect x="542" y="120" width="316" height="6" rx="0.5" fill="#121e3e" stroke="#243d7a" stroke-width="0.7"/>
+  <!-- Frieze with alternating triglyphs + metopes -->
+  <rect x="542" y="126" width="316" height="16" fill="#0d1832" stroke="#1e3268" stroke-width="0.6"/>
+  <!-- Triglyphs — dark rectangles with grooves -->
+  <g fill="#0a1428">
+    <rect x="548" y="127" width="18" height="14"/> <rect x="596" y="127" width="18" height="14"/>
+    <rect x="644" y="127" width="18" height="14"/> <rect x="692" y="127" width="18" height="14"/>
+    <rect x="740" y="127" width="18" height="14"/> <rect x="788" y="127" width="18" height="14"/>
+    <rect x="836" y="127" width="18" height="14"/>
+  </g>
+  <g stroke="#1a2a56" stroke-width="0.9" opacity="0.6">
+    <line x1="554" y1="127" x2="554" y2="141"/> <line x1="560" y1="127" x2="560" y2="141"/>
+    <line x1="602" y1="127" x2="602" y2="141"/> <line x1="608" y1="127" x2="608" y2="141"/>
+    <line x1="650" y1="127" x2="650" y2="141"/> <line x1="656" y1="127" x2="656" y2="141"/>
+    <line x1="698" y1="127" x2="698" y2="141"/> <line x1="704" y1="127" x2="704" y2="141"/>
+    <line x1="746" y1="127" x2="746" y2="141"/> <line x1="752" y1="127" x2="752" y2="141"/>
+    <line x1="794" y1="127" x2="794" y2="141"/> <line x1="800" y1="127" x2="800" y2="141"/>
+    <line x1="842" y1="127" x2="842" y2="141"/> <line x1="848" y1="127" x2="848" y2="141"/>
+  </g>
+  <!-- Architrave -->
+  <rect x="542" y="142" width="316" height="11" fill="#0b1630" stroke="#1e2f60" stroke-width="0.6"/>
+  <line x1="542" y1="148" x2="858" y2="148" stroke="#182454" stroke-width="0.5" opacity="0.5"/>
+
+  <!-- Six Doric columns — full detail -->
+  <g>
+    <!-- Col 1 x=558 -->
+    <rect x="554" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="556" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="556" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="559" y1="160" x2="559" y2="252"/> <line x1="563" y1="160" x2="563" y2="252"/>
+      <line x1="567" y1="160" x2="567" y2="252"/> <line x1="571" y1="160" x2="571" y2="252"/>
+    </g>
+    <rect x="556" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="554" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+    <!-- Col 2 x=606 -->
+    <rect x="602" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="604" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="604" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="607" y1="160" x2="607" y2="252"/> <line x1="611" y1="160" x2="611" y2="252"/>
+      <line x1="615" y1="160" x2="615" y2="252"/> <line x1="619" y1="160" x2="619" y2="252"/>
+    </g>
+    <rect x="604" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="602" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+    <!-- Col 3 x=654 -->
+    <rect x="650" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="652" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="652" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="655" y1="160" x2="655" y2="252"/> <line x1="659" y1="160" x2="659" y2="252"/>
+      <line x1="663" y1="160" x2="663" y2="252"/> <line x1="667" y1="160" x2="667" y2="252"/>
+    </g>
+    <rect x="652" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="650" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+    <!-- Col 4 x=702 -->
+    <rect x="698" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="700" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="700" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="703" y1="160" x2="703" y2="252"/> <line x1="707" y1="160" x2="707" y2="252"/>
+      <line x1="711" y1="160" x2="711" y2="252"/> <line x1="715" y1="160" x2="715" y2="252"/>
+    </g>
+    <rect x="700" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="698" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+    <!-- Col 5 x=750 -->
+    <rect x="746" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="748" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="748" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="751" y1="160" x2="751" y2="252"/> <line x1="755" y1="160" x2="755" y2="252"/>
+      <line x1="759" y1="160" x2="759" y2="252"/> <line x1="763" y1="160" x2="763" y2="252"/>
+    </g>
+    <rect x="748" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="746" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+    <!-- Col 6 x=798 -->
+    <rect x="794" y="153" width="24" height="5"  rx="1"   fill="#182e5c"/>
+    <rect x="796" y="158" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="796" y="160" width="20" height="92"  fill="#0d2046"/>
+    <g stroke="#182e5c" stroke-width="0.7" opacity="0.5">
+      <line x1="799" y1="160" x2="799" y2="252"/> <line x1="803" y1="160" x2="803" y2="252"/>
+      <line x1="807" y1="160" x2="807" y2="252"/> <line x1="811" y1="160" x2="811" y2="252"/>
+    </g>
+    <rect x="796" y="252" width="20" height="2.5" rx="0.5" fill="#142750"/>
+    <rect x="794" y="254" width="24" height="6"  rx="1"   fill="#182e5c"/>
+  </g>
+
+  <!-- Stylobate — 3 steps -->
+  <rect x="538" y="260" width="324" height="8"  rx="1" fill="#0e1e40" stroke="#243d7a" stroke-width="0.7"/>
+  <rect x="526" y="268" width="348" height="7"  rx="1" fill="#0d1c3c" stroke="#1e3268" stroke-width="0.6"/>
+  <rect x="512" y="275" width="376" height="7"  rx="1" fill="#0c1a38" stroke="#182e60" stroke-width="0.5"/>
+
+  <!-- Torches (between col 3–4) -->
+  <g>
+    <rect x="665" y="200" width="5" height="36" rx="1.5" fill="#6b4a14"/>
+    <ellipse cx="667" cy="197" rx="6"  ry="10" fill="#ea580c" filter="url(#f_sm)" opacity="0.95"/>
+    <ellipse cx="667" cy="193" rx="3.5" ry="6"  fill="#fde047" opacity="0.9"/>
+    <ellipse cx="667" cy="191" rx="1.5" ry="3"  fill="#fffbeb" opacity="0.8"/>
+  </g>
+  <g>
+    <rect x="730" y="200" width="5" height="36" rx="1.5" fill="#6b4a14"/>
+    <ellipse cx="732" cy="197" rx="6"  ry="10" fill="#ea580c" filter="url(#f_sm)" opacity="0.95"/>
+    <ellipse cx="732" cy="193" rx="3.5" ry="6"  fill="#fde047" opacity="0.9"/>
+    <ellipse cx="732" cy="191" rx="1.5" ry="3"  fill="#fffbeb" opacity="0.8"/>
+  </g>
+
+  <!-- ══════════ LOSS SURFACE ══════════ -->
+  <polygon points="0,500 1400,500 1400,220 700,190 0,220" fill="#09132a"/>
+
+  <!-- Concentric iso-contour ellipses centred on minimum (700, 390) -->
+  <g fill="none" stroke="#1a3570" stroke-width="0.85" opacity="0.6" clip-path="url(#surf_clip)">
+    <ellipse cx="700" cy="390" rx="650" ry="94"/>
+    <ellipse cx="700" cy="390" rx="570" ry="83"/>
+    <ellipse cx="700" cy="390" rx="494" ry="72"/>
+    <ellipse cx="700" cy="390" rx="420" ry="62"/>
+    <ellipse cx="700" cy="390" rx="350" ry="53"/>
+    <ellipse cx="700" cy="390" rx="284" ry="44"/>
+    <ellipse cx="700" cy="390" rx="222" ry="36"/>
+    <ellipse cx="700" cy="390" rx="165" ry="29"/>
+    <ellipse cx="700" cy="390" rx="114" ry="22"/>
+    <ellipse cx="700" cy="390" rx="70"  ry="16"/>
+    <ellipse cx="700" cy="390" rx="36"  ry="10"/>
+    <ellipse cx="700" cy="390" rx="14"  ry="5"/>
+  </g>
+
+  <!-- Radial spokes from minimum -->
+  <g stroke="#1a3570" stroke-width="0.75" opacity="0.42" clip-path="url(#surf_clip)">
+    <line x1="700" y1="390" x2="30"   y2="490"/>
+    <line x1="700" y1="390" x2="1370" y2="490"/>
+    <line x1="700" y1="390" x2="80"   y2="460"/>
+    <line x1="700" y1="390" x2="1320" y2="460"/>
+    <line x1="700" y1="390" x2="140"  y2="432"/>
+    <line x1="700" y1="390" x2="1260" y2="432"/>
+    <line x1="700" y1="390" x2="210"  y2="412"/>
+    <line x1="700" y1="390" x2="1190" y2="412"/>
+    <line x1="700" y1="390" x2="300"  y2="396"/>
+    <line x1="700" y1="390" x2="1100" y2="396"/>
+    <line x1="700" y1="390" x2="410"  y2="376"/>
+    <line x1="700" y1="390" x2="990"  y2="376"/>
+    <line x1="700" y1="390" x2="540"  y2="358"/>
+    <line x1="700" y1="390" x2="860"  y2="358"/>
+    <line x1="700" y1="390" x2="630"  y2="344"/>
+    <line x1="700" y1="390" x2="770"  y2="344"/>
+  </g>
+
+  <!-- Surface depth shading -->
+  <polygon points="0,500 1400,500 1400,220 700,190 0,220"
+           fill="url(#surface_z)" opacity="0.7"/>
+
+  <!-- Minimum pit -->
+  <ellipse cx="700" cy="389" rx="140" ry="34" fill="#081020" opacity="0.95"/>
+  <ellipse cx="700" cy="388" rx="96"  ry="23" fill="#060c18" opacity="0.98"/>
+  <ellipse cx="700" cy="387" rx="60"  ry="15" fill="#040810"/>
+  <ellipse cx="700" cy="386" rx="30"  ry="8"  fill="#020408"/>
+  <!-- Pit glow -->
+  <rect width="1400" height="500" fill="url(#pit_glow)"/>
+  <ellipse cx="700" cy="385" rx="24" ry="8"  fill="#2563eb" opacity="0.45" filter="url(#f_blur)"/>
+  <ellipse cx="700" cy="384" rx="13" ry="5"  fill="#60a5fa" opacity="0.65" filter="url(#f_sm)"/>
+  <ellipse cx="700" cy="383" rx="6"  ry="3"  fill="#93c5fd" opacity="0.9"  filter="url(#f_md)"/>
+  <circle  cx="700" cy="382" r="3"           fill="#e0f2fe"               filter="url(#f_lg)"/>
+
+  <!-- ══════════ DESCENT TRAJECTORIES ══════════ -->
+  <!-- All paths converge precisely on (700, 382) -->
+
+  <!-- SGD — erratic zigzag -->
+  <polyline
+    points="168,254 190,266 180,278 204,292 194,306 218,320 206,334 232,348 220,360 244,372 234,382 252,386 268,382 284,380 300,382 316,380 332,382 356,380 372,382 390,380 410,381 432,381 455,381 478,381 505,381 530,381.5 554,381.8 574,382 590,382 614,382 644,382 668,382 686,382 700,382"
+    fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,2.5" opacity="0.52"/>
+
+  <!-- Momentum — oscillates past minimum then settles -->
+  <path d="M270,252 C316,268 358,296 400,322 C440,348 468,370 492,380
+           C510,386 528,380 546,383 C562,386 578,382 594,383
+           C616,384 642,383 664,382.5 C678,382 688,382 700,382"
+        fill="none" stroke="#a78bfa" stroke-width="1.9" opacity="0.72"/>
+
+  <!-- Nesterov — tighter than momentum -->
+  <path d="M356,250 C396,266 434,290 468,314 C498,336 524,360 548,374
+           C564,382 582,383 598,383 C622,382.5 648,382 672,382 C684,382 692,382 700,382"
+        fill="none" stroke="#c084fc" stroke-width="1.6" opacity="0.62"/>
+
+  <!-- RMSProp -->
+  <path d="M444,248 C480,262 516,286 548,310 C576,332 600,358 624,374
+           C640,382 658,383 674,382.5 C684,382 692,382 700,382"
+        fill="none" stroke="#fb923c" stroke-width="1.6" opacity="0.62"/>
+
+  <!-- Adam — primary glowing line -->
+  <path d="M524,246 C558,260 592,282 624,306 C650,328 672,354 688,372
+           C695,378 698,381 700,382"
+        fill="none" stroke="#60a5fa" stroke-width="3.0" filter="url(#f_sm)" opacity="1.0"/>
+
+  <!-- AdamW — close to Adam, slightly different arc -->
+  <path d="M594,250 C624,264 654,286 680,308 C698,326 706,352 706,370
+           C706,376 704,380 702,381.5 C701,382 700.5,382 700,382"
+        fill="none" stroke="#34d399" stroke-width="1.7" opacity="0.70"/>
+
+  <!-- SAM — avoids sharp path, wide arc -->
+  <path d="M656,254 C674,266 686,288 694,312 C698,330 700,354 700,374
+           C700,378 700,380 700,382"
+        fill="none" stroke="#fbbf24" stroke-width="1.7" opacity="0.70"/>
+
+  <!-- L-BFGS — fewest steps, steep drop -->
+  <path d="M744,254 C740,268 730,296 720,322 C712,344 708,364 704,376
+           C702,380 701,381.5 700,382"
+        fill="none" stroke="#f472b6" stroke-width="1.6" opacity="0.62"/>
+
+  <!-- Sophia — Hessian-guided, curves from right -->
+  <path d="M826,256 C808,270 790,294 772,318 C756,340 740,364 724,376
+           C714,381 707,382 700,382"
+        fill="none" stroke="#fdba74" stroke-width="1.5" opacity="0.58"/>
+
+  <!-- Lion — sign-based, staircase-ish from far right -->
+  <polyline
+    points="964,260 940,274 940,292 916,308 916,326 892,342 892,358 868,370 856,378 840,381 820,382 790,382 758,382 730,382 710,382 700,382"
+    fill="none" stroke="#f9a8d4" stroke-width="1.5" opacity="0.52"/>
+
+  <!-- Start dots -->
+  <g filter="url(#f_sm)">
+    <circle cx="168"  cy="254" r="4"   fill="#94a3b8" opacity="0.72"/>
+    <circle cx="270"  cy="252" r="4"   fill="#a78bfa" opacity="0.78"/>
+    <circle cx="356"  cy="250" r="3.5" fill="#c084fc" opacity="0.72"/>
+    <circle cx="444"  cy="248" r="3.5" fill="#fb923c" opacity="0.72"/>
+    <circle cx="524"  cy="246" r="5.5" fill="#60a5fa" opacity="1.00"/>
+    <circle cx="594"  cy="250" r="3.5" fill="#34d399" opacity="0.78"/>
+    <circle cx="656"  cy="254" r="3.5" fill="#fbbf24" opacity="0.75"/>
+    <circle cx="744"  cy="254" r="3.5" fill="#f472b6" opacity="0.70"/>
+    <circle cx="826"  cy="256" r="3.2" fill="#fdba74" opacity="0.65"/>
+    <circle cx="964"  cy="260" r="3.2" fill="#f9a8d4" opacity="0.60"/>
+  </g>
+
+  <!-- ══════════ TALL OUTER COLUMNS ══════════ -->
+  <!-- Left flanking column -->
+  <g opacity="0.28" fill="#b8ceee">
+    <ellipse cx="72" cy="118" rx="40" ry="7" fill="#b8ceee"/>
+    <rect x="32" y="111" width="80" height="9"  rx="1"/>
+    <rect x="38" y="120" width="68" height="4.5" rx="0.5"/>
+    <rect x="43" y="124" width="8"  height="188" rx="2"/>
+    <rect x="53" y="124" width="8"  height="188" rx="2"/>
+    <rect x="63" y="124" width="8"  height="188" rx="2"/>
+    <rect x="73" y="124" width="8"  height="188" rx="2"/>
+    <rect x="83" y="124" width="8"  height="188" rx="2"/>
+    <rect x="93" y="124" width="8"  height="188" rx="2"/>
+    <rect x="38" y="312" width="68" height="4.5" rx="0.5"/>
+    <ellipse cx="72" cy="320" rx="40" ry="7" fill="#b8ceee"/>
+    <rect x="32" y="317" width="80" height="9"  rx="1"/>
+  </g>
+  <!-- Right flanking column -->
+  <g opacity="0.28" fill="#b8ceee">
+    <ellipse cx="1328" cy="118" rx="40" ry="7" fill="#b8ceee"/>
+    <rect x="1288" y="111" width="80" height="9"  rx="1"/>
+    <rect x="1294" y="120" width="68" height="4.5" rx="0.5"/>
+    <rect x="1299" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1309" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1319" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1329" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1339" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1349" y="124" width="8"  height="188" rx="2"/>
+    <rect x="1294" y="312" width="68" height="4.5" rx="0.5"/>
+    <ellipse cx="1328" cy="320" rx="40" ry="7" fill="#b8ceee"/>
+    <rect x="1288" y="317" width="80" height="9"  rx="1"/>
+  </g>
+
+  <!-- ══════════ RUINED TEMPLE — right distance ══════════ -->
+  <g opacity="0.42">
+    <!-- Broken entablature fragment -->
+    <rect x="1140" y="192" width="118" height="8" rx="1" fill="#101e3c" stroke="#1e3060" stroke-width="0.6"/>
+    <!-- Three uneven columns -->
+    <rect x="1148" y="200" width="12" height="52" rx="1" fill="#0e1c38"/>  <!-- full height -->
+    <rect x="1172" y="200" width="12" height="38" rx="1" fill="#0e1c38"/>  <!-- broken shorter -->
+    <rect x="1196" y="200" width="12" height="62" rx="1" fill="#0e1c38"/>  <!-- slightly taller -->
+    <!-- Fallen drum -->
+    <ellipse cx="1156" cy="257" rx="9"  ry="4"   fill="#0e1c38" stroke="#1a2e54" stroke-width="0.5"/>
+    <ellipse cx="1182" cy="242" rx="8"  ry="3.5" fill="#0e1c38" stroke="#1a2e54" stroke-width="0.5" transform="rotate(-15,1182,242)"/>
+    <!-- Base step -->
+    <rect x="1138" y="262" width="122" height="5" rx="1" fill="#0d1a30" stroke="#182454" stroke-width="0.5"/>
+    <rect x="1130" y="267" width="138" height="4" rx="1" fill="#0c1828" stroke="#142040" stroke-width="0.5"/>
+  </g>
+
+  <!-- ══════════ OLIVE TREE — left ══════════ -->
+  <g opacity="0.42">
+    <!-- Gnarled trunk -->
+    <path d="M128,320 C132,298 126,276 130,256 C134,240 128,226 134,212"
+          fill="none" stroke="#8a9ab8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M130,270 C120,260 110,256 100,252"
+          fill="none" stroke="#8a9ab8" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M132,245 C144,238 152,236 162,234"
+          fill="none" stroke="#8a9ab8" stroke-width="2" stroke-linecap="round"/>
+    <!-- Canopy clusters -->
+    <ellipse cx="118" cy="220" rx="30" ry="16" fill="#0c1e3c" opacity="0.9"/>
+    <ellipse cx="150" cy="228" rx="24" ry="13" fill="#0c1e3c" opacity="0.85"/>
+    <ellipse cx="100" cy="234" rx="20" ry="11" fill="#0c1e3c" opacity="0.80"/>
+    <ellipse cx="136" cy="210" rx="18" ry="10" fill="#0d2040" opacity="0.75"/>
+    <!-- Highlight on canopy (moonlight) -->
+    <ellipse cx="116" cy="216" rx="12" ry="6"  fill="#152a52" opacity="0.6"/>
+  </g>
+
+  <!-- ══════════ MEANDER BORDERS ══════════ -->
+  <rect x="0"   y="0"   width="1400" height="22" fill="url(#meander)" opacity="0.70"/>
+  <rect x="0"   y="478" width="1400" height="22" fill="url(#meander)" opacity="0.70"/>
+  <rect x="0"   y="0"   width="22"   height="500" fill="url(#meander)" opacity="0.45"/>
+  <rect x="1378" y="0"  width="22"   height="500" fill="url(#meander)" opacity="0.45"/>
+  <line x1="0" y1="22"  x2="1400" y2="22"  stroke="#1e3878" stroke-width="0.6" opacity="0.6"/>
+  <line x1="0" y1="478" x2="1400" y2="478" stroke="#1e3878" stroke-width="0.6" opacity="0.6"/>
+
+  <!-- ══════════ TYPOGRAPHY ══════════ -->
+  <!-- Ghost Greek letterform behind title -->
+  <text x="700" y="62" font-family="Georgia, serif" font-size="68"
+        fill="#132860" text-anchor="middle" letter-spacing="16" opacity="0.32">κατάβασις</text>
+  <!-- Main title -->
+  <text x="700" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="68"
+        font-weight="400" fill="#d8e8ff" text-anchor="middle" letter-spacing="10"
+        filter="url(#f_drop)">KATABASIS</text>
+  <!-- Tagline -->
+  <text x="700" y="96" font-family="Georgia, serif" font-size="16.5" fill="#7898c8"
+        text-anchor="middle" letter-spacing="3" font-style="italic">All optimizers descend. The question is how.</text>
+  <!-- Double rule -->
+  <line x1="488" y1="108" x2="912" y2="108" stroke="#243a7a" stroke-width="1.0" opacity="0.9"/>
+  <line x1="506" y1="111" x2="894" y2="111" stroke="#243a7a" stroke-width="0.4" opacity="0.6"/>
+
+  <!-- Footnote caption -->
+  <text x="1374" y="468" font-family="'Courier New', monospace" font-size="9.5"
+        fill="#243a6a" text-anchor="end" letter-spacing="0.5">33 optimizers · 12 loss surfaces · interactive</text>
+</svg>

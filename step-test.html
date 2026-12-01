@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--accent:#2563eb;--border:#d1d5db;--surface:#fff;--surface-2:#f8fafc;--text:#111827;--text-muted:#6b7280;--radius:6px;--radius-lg:10px;}
+body{font-family:Inter,system-ui,sans-serif;background:#f7f8fa;padding:20px;max-width:960px;margin:0 auto;}
+.step-animation{margin-top:0;}
+.step-animation h3{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);display:flex;align-items:center;gap:8px;}
+.step-animation h3::before{content:'';display:inline-block;width:4px;height:18px;background:var(--accent);border-radius:2px;}
+.step-progress{display:flex;gap:6px;margin-bottom:14px;}
+.step-dot{width:28px;height:6px;border-radius:3px;background:var(--border);transition:background 0.2s,width 0.2s;cursor:pointer;}
+.step-dot.active{background:var(--accent);width:36px;}.step-dot.done{background:#93c5fd;}
+.step-viz-container{display:grid;grid-template-columns:600px 1fr;gap:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+.step-canvas-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:#fff;}
+.step-viz-container canvas{display:block;width:560px;height:320px;}
+.step-info{display:flex;flex-direction:column;gap:14px;}
+.step-formula{padding:16px 18px;background:var(--surface-2);border-radius:var(--radius);border:1px solid var(--border);min-height:140px;}
+.step-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.step-label::before{content:'';display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%;}
+.step-formula-math{overflow-x:auto;}.step-formula-math .katex-display{margin:6px 0;}
+.step-desc{font-size:13px;line-height:1.65;color:var(--text-muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.step-controls{display:flex;align-items:center;gap:8px;}
+.step-btn{padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:inherit;transition:all 0.12s;}
+.step-btn:hover{border-color:var(--accent);color:var(--accent);}
+.step-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.step-counter{font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;min-width:70px;text-align:center;}
+h2{margin:0 0 16px;font-size:18px;color:#111;}
+.nav{display:flex;gap:8px;margin-bottom:16px;}
+.nav button{padding:5px 12px;border:1px solid var(--border);border-radius:5px;background:var(--surface);cursor:pointer;font-size:12px;}
+.nav button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+</style>
+</head><body>
+<h2>Step Animation Debug</h2>
+<div class="nav" id="nav"></div>
+<div id="container"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="js/step-animations.js"></script>
+<script src="js/viz.js"></script>
+<script>
+const ids = Object.keys(STEP_ANIMATIONS);
+let currentSA = null;
+
+function renderNav() {
+  document.getElementById('nav').innerHTML = ids.map((id,i) =>
+    `<button onclick="show('${id}')">${id}</button>`
+  ).join('');
+}
+
+function show(optId) {
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.textContent===optId));
+  const cfg = STEP_ANIMATIONS[optId];
+  document.getElementById('container').innerHTML = `
+    <div class="step-animation">
+      <h3>Step-by-Step: ${optId.toUpperCase()}</h3>
+      <div class="step-progress" id="step-progress-${optId}">
+        ${cfg.steps.map((s,i)=>`<div class="step-dot${i===0?' active':''}" title="${s.label}" onclick="currentSA.go(${i})"></div>`).join('')}
+      </div>
+      <div class="step-viz-container">
+        <div class="step-canvas-wrap">
+          <canvas id="step-canvas-${optId}" width="600" height="380"></canvas>
+        </div>
+        <div class="step-info">
+          <div id="step-formula-${optId}" class="step-formula"></div>
+          <div class="step-controls">
+            <button class="step-btn" onclick="currentSA.prev()">◀ Prev</button>
+            <span id="step-counter-${optId}" class="step-counter">1/${cfg.steps.length}</span>
+            <button class="step-btn" onclick="currentSA.next()">Next ▶</button>
+            <button class="step-btn primary" onclick="currentSA.play()">▶ Auto</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  currentSA = new StepAnimation(
+    document.getElementById(`step-canvas-${optId}`),
+    document.getElementById(`step-formula-${optId}`),
+    document.getElementById(`step-counter-${optId}`),
+    cfg
+  );
+}
+
+renderNav();
+show('adam');
+</script>
+</body></html>
