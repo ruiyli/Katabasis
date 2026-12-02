@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════
    data.js — Optimizer Zoo
-   All 33 optimizer definitions: metadata, insight, math, pros/cons
+   All 37 optimizer definitions: metadata, insight, math, pros/cons
    ══════════════════════════════════════════════════════════════════════ */
 
 const CATEGORIES = [
@@ -1124,6 +1124,203 @@ class Signum:
       { at: 5, text: 'SAM first ascends to the worst-case neighbor θ+ε*, then descends from there.' },
       { at: 15, text: 'The perturbation pushes away from the sharp minimum — its neighborhood has high loss.' },
       { at: 50, text: 'Converging toward the flat minimum — it has low loss in a wide neighborhood.' }
+    ]
+  }
+},
+{
+  id: 'cadamw', name: 'Cautious AdamW', fullName: 'Cautious Optimizers (C-AdamW)',
+  year: 2024, category: 'adam-family', impl: 'cadamw',
+  paper: { title: 'Liang et al. (2024)', url: 'https://arxiv.org/abs/2411.17592' },
+  tagline: 'One line of code: zero out updates that disagree with the gradient.',
+  insight: `<p>AdamW sometimes takes steps <em>against</em> the current gradient — the momentum estimate and the fresh gradient point in opposite directions. When that happens, the update usually hurts. Cautious optimizers apply a brutally simple fix: <strong>mask the update to zero wherever it disagrees with the gradient sign</strong>, then rescale by the average mask so the effective learning rate is preserved.</p>
+    <div class="callout"><div class="callout-title">Core Insight</div><p>The mask is $\\operatorname{mask} = \\mathbb{1}[u \\odot g > 0]$, applied elementwise to the Adam update $u$. In practice about 30–50% of coordinates get zeroed on any given step, and the survivors get a compensating $\\times 1/\\bar{m}$ boost. Training becomes more stable with zero hyperparameter cost — the paper calls it an "algorithmic free lunch".</p></div>
+    <p>C-AdamW and C-SGD improve loss curves across LLM, vision, and RL benchmarks with no tuning. The elegance: it works with <em>any</em> base optimizer — AdamW, SGD, even Lion.</p>`,
+  pros: ['One-line change to any optimizer', 'No new hyperparameters', 'More stable training', 'Works with SGD, AdamW, Lion alike'],
+  cons: ['Masks ~30–50% of updates per step', 'Theory still young (2024)', 'Gain diminishes with long warmup', 'Renormalization can interact with weight decay'],
+  updateRules: [
+    { label: 'Standard AdamW update direction', formula: 'u_t = \\hat{m}_t/(\\sqrt{\\hat{v}_t}+\\varepsilon) + \\lambda\\theta_t' },
+    { label: 'Cautious mask (elementwise)', formula: '\\operatorname{mask} = \\mathbb{1}\\left[u_t \\odot g_t > 0\\right]' },
+    { label: 'Masked + renormalized update', formula: '\\theta_{t+1} = \\theta_t - \\eta\\,\\dfrac{\\operatorname{mask} \\odot u_t}{\\overline{\\operatorname{mask}}}' }
+  ],
+  hyperparams: [
+    { name: 'Learning rate', symbol: 'η', default: '3e-4', range: [1e-5, 0.01], description: 'Step size.' },
+    { name: 'β₁', symbol: 'β₁', default: '0.9', range: [0.8, 0.999], description: 'Momentum decay.' },
+    { name: 'β₂', symbol: 'β₂', default: '0.999', range: [0.9, 0.9999], description: 'Second moment decay.' }
+  ],
+  pytorchCode: `class CautiousAdamW:
+    def __init__(self, lr=3e-4, beta1=0.9, beta2=0.999, eps=1e-8, wd=0.01):
+        self.lr = lr; self.b1 = beta1; self.b2 = beta2
+        self.eps = eps; self.wd = wd
+        self.m = 0; self.v = 0; self.t = 0
+
+    def step(self, params, grad):
+        self.t += 1
+        self.m = self.b1 * self.m + (1 - self.b1) * grad
+        self.v = self.b2 * self.v + (1 - self.b2) * grad ** 2
+        m_hat = self.m / (1 - self.b1 ** self.t)
+        v_hat = self.v / (1 - self.b2 ** self.t)
+        u = m_hat / (np.sqrt(v_hat) + self.eps)
+        # Cautious mask: zero out updates disagreeing with gradient
+        mask = (u * grad > 0).astype(float)
+        u = mask * u / max(mask.mean(), 1e-8)
+        return params - self.lr * (u + self.wd * params)`,
+  vizConfig: {
+    lossKey: 'rosenbrock_easy', demoParams: { eta: 0.05, beta1: 0.9, beta2: 0.999, wd: 0.01 }, startXY: [-1.0, 0.3],
+    maxSteps: 400, animSpeed: 2,
+    insightSteps: [
+      { at: 0, text: 'Rosenbrock: C-AdamW = AdamW + a sign-agreement mask. Watch which steps survive.' },
+      { at: 20, text: 'When momentum and gradient disagree, the update is zeroed — no wasted backsliding.' },
+      { at: 80, text: 'Surviving steps get renormalized (×1/m̄), so effective LR stays constant.' },
+      { at: 200, text: 'Smoother descent than vanilla AdamW — the mask prunes oscillatory components.' }
+    ]
+  }
+},
+{
+  id: 'ademamix', name: 'AdEMAMix', fullName: 'Adaptive EMA Mix',
+  year: 2024, category: 'llm-era', impl: 'ademamix',
+  paper: { title: 'Pagliardini et al. (2024)', url: 'https://arxiv.org/abs/2409.03137' },
+  tagline: 'Two momenta at two timescales — a slow EMA remembers what the fast one forgets.',
+  insight: `<p>Adam's momentum $m$ uses $\\beta_1 = 0.9$ — a ~10-step memory. AdEMAMix adds a <strong>second, much slower EMA</strong> with $\\beta_3 = 0.9999$ (a ~10,000-step memory) and mixes it into the update with weight $\\alpha \\approx 5$. The fast EMA handles immediate direction; the slow EMA accumulates a long-run drift signal that single-timescale optimizers throw away.</p>
+    <div class="callout"><div class="callout-title">Core Insight</div><p>On a 1.3B LLM, AdEMAMix reaches the same loss as AdamW with <strong>substantially fewer tokens</strong> — the slow EMA acts like a learned, self-normalizing long-horizon momentum. The scheduler for $\\alpha$ (ramping from 0 to 5) matters: start with pure Adam behavior, let the slow signal grow as its estimate stabilizes.</p></div>
+    <p>It drops into any Adam-family codebase: one extra buffer, one extra multiply. No architectural changes, no extra backward passes.</p>`,
+  pros: ['Two-timescale momentum signal', 'Fewer tokens to target loss on LLMs', 'Trivial to implement (one buffer)', 'Drop-in for AdamW pipelines'],
+  cons: ['α and β₃ need scheduling', 'Extra memory for m₂ buffer', 'New in 2024 — limited independent validation', 'Benefit mainly shows at scale'],
+  updateRules: [
+    { label: 'Fast EMA (Adam momentum)', formula: 'm_t = \\beta_1 m_{t-1} + (1-\\beta_1)\\,g_t' },
+    { label: 'Slow EMA', formula: 'm^{(2)}_t = \\beta_3 m^{(2)}_{t-1} + (1-\\beta_3)\\,g_t' },
+    { label: 'Second moment', formula: 'v_t = \\beta_2 v_{t-1} + (1-\\beta_2)\\,g_t^2' },
+    { label: 'Mixed update', formula: '\\theta_{t+1} = \\theta_t - \\eta\\,\\dfrac{\\hat{m}_t + \\alpha\\, m^{(2)}_t}{\\sqrt{\\hat{v}_t}+\\varepsilon}' }
+  ],
+  hyperparams: [
+    { name: 'Learning rate', symbol: 'η', default: '3e-4', range: [1e-5, 0.01], description: 'Step size.' },
+    { name: 'β₁ (fast)', symbol: 'β₁', default: '0.9', range: [0.8, 0.999], description: 'Fast EMA decay (~10 steps).' },
+    { name: 'β₂', symbol: 'β₂', default: '0.999', range: [0.9, 0.9999], description: 'Second moment decay.' },
+    { name: 'β₃ (slow)', symbol: 'β₃', default: '0.9999', range: [0.99, 0.99999], description: 'Slow EMA decay (~10,000 steps).' },
+    { name: 'Mix α', symbol: 'α', default: '5', range: [0, 15], description: 'Weight of the slow EMA in the update.' }
+  ],
+  pytorchCode: `class AdEMAMix:
+    def __init__(self, lr=3e-4, b1=0.9, b2=0.999, b3=0.9999, alpha=5.0, eps=1e-8):
+        self.lr = lr; self.b1 = b1; self.b2 = b2; self.b3 = b3
+        self.alpha = alpha; self.eps = eps
+        self.m = 0; self.m2 = 0; self.v = 0; self.t = 0
+
+    def step(self, params, grad):
+        self.t += 1
+        self.m  = self.b1 * self.m  + (1 - self.b1) * grad      # fast
+        self.m2 = self.b3 * self.m2 + (1 - self.b3) * grad      # slow
+        self.v  = self.b2 * self.v  + (1 - self.b2) * grad ** 2
+        m_hat = self.m / (1 - self.b1 ** self.t)
+        v_hat = self.v / (1 - self.b2 ** self.t)
+        update = m_hat + self.alpha * self.m2
+        return params - self.lr * update / (np.sqrt(v_hat) + self.eps)`,
+  vizConfig: {
+    lossKey: 'rosenbrock_easy', demoParams: { eta: 0.02, beta1: 0.9, beta2: 0.999, beta3: 0.9999, alpha: 2 }, startXY: [-1.0, 0.3],
+    maxSteps: 400, animSpeed: 2,
+    insightSteps: [
+      { at: 0, text: 'AdEMAMix: a fast EMA (β₁=0.9) for direction, a slow EMA (β₃=0.9999) for long-range drift.' },
+      { at: 20, text: 'The slow EMA starts near zero — early steps look like plain Adam.' },
+      { at: 100, text: 'The slow EMA has accumulated a consistent drift signal, now mixed in with weight α.' },
+      { at: 250, text: 'Two-timescale momentum accelerates through the curved valley.' }
+    ]
+  }
+},
+{
+  id: 'lookahead', name: 'Lookahead', fullName: 'Lookahead Optimizer',
+  year: 2019, category: 'adam-family', impl: 'lookahead',
+  paper: { title: 'Zhang et al. (2019)', url: 'https://arxiv.org/abs/1907.08610' },
+  tagline: 'A wrapper, not an optimizer: fast weights explore, slow weights stabilize.',
+  insight: `<p>Lookahead runs any inner optimizer (SGD, Adam, anything) for $k$ steps, tracking a pair of points: the <strong>fast weights</strong> $\\theta$ (where the inner optimizer actually steps) and the <strong>slow weights</strong> $\\phi$ (an anchor). Every $k$ steps, the slow weights take a small interpolation step toward the fast weights: $\\phi \\leftarrow \\phi + \\alpha(\\theta - \\phi)$, and then the fast weights are <em>reset</em> to the slow point.</p>
+    <div class="callout"><div class="callout-title">Core Insight</div><p>The fast weights explore; the slow weights exploit the average of that exploration. If the fast weights found a good direction, the slow point moves along it. If they oscillated wildly, the slow point barely moves — variance is filtered out. This makes Lookahead remarkably insensitive to the inner optimizer's learning rate.</p></div>
+    <p>Lookahead adds essentially nothing to compute, reduces variance, and improves stability across SGD, Adam, and every variant in between. It is one of the most-cited "just works" tricks in the field.</p>`,
+  pros: ['Optimizer-agnostic wrapper', 'Filters exploration variance', 'Reduces LR sensitivity', 'Near-zero extra compute'],
+  cons: ['k and α are new hyperparameters', 'Inner optimizer still does the work', 'Gain is a smoothing, not speedup', 'Rarely better than a well-tuned inner'],
+  updateRules: [
+    { label: 'Inner optimizer: k fast steps', formula: '\\theta_{t+1,i} = \\operatorname{InnerOpt}(\\theta_{t,i}), \\quad i = 1\\dots k' },
+    { label: 'Slow weight update (every k)', formula: '\\phi_{t+1} = \\phi_t + \\alpha\\,(\\theta_{t,k} - \\phi_t)' },
+    { label: 'Reset fast weights', formula: '\\theta_{t+1,0} = \\phi_{t+1}' }
+  ],
+  hyperparams: [
+    { name: 'Learning rate', symbol: 'η', default: '3e-4', range: [1e-5, 0.01], description: 'Inner optimizer LR.' },
+    { name: 'Slow step', symbol: 'α', default: '0.5', range: [0.1, 0.9], description: 'Interpolation factor toward fast weights.' },
+    { name: 'Sync period', symbol: 'k', default: '5', range: [2, 20], description: 'Inner steps between slow syncs.' }
+  ],
+  pytorchCode: `class Lookahead:
+    def __init__(self, inner, k=5, alpha=0.5):
+        self.inner = inner   # any optimizer (SGD, Adam, ...)
+        self.k = k; self.alpha = alpha
+        self.slow = None; self.step = 0
+
+    def step(self, params, grad):
+        fast = self.inner.step(params, grad)
+        if self.slow is None: self.slow = params
+        self.step += 1
+        if self.step % self.k == 0:
+            # sync: slow moves toward fast, fast resets to slow
+            self.slow = self.slow + self.alpha * (fast - self.slow)
+            return self.slow
+        return fast`,
+  vizConfig: {
+    lossKey: 'himmelblau', demoParams: { eta: 0.05, k: 5, alpha: 0.5 }, startXY: [-2.0, 3.5],
+    maxSteps: 300, animSpeed: 2,
+    insightSteps: [
+      { at: 0, text: 'Himmelblau: Lookahead wraps Adam. Two points track the descent — fast (θ) and slow (φ).' },
+      { at: 25, text: 'Fast weights oscillate between the four minima basins, exploring.' },
+      { at: 80, text: 'Every k=5 steps, slow weights interpolate toward fast: φ ← φ + α(θ−φ). Fast resets to φ.' },
+      { at: 180, text: 'The slow trajectory (shown) is far smoother than any raw inner run would be.' }
+    ]
+  }
+},
+{
+  id: 'onebitadam', name: '1-bit Adam', fullName: '1-bit Adam (DeepSpeed)',
+  year: 2021, category: 'large-batch', impl: 'onebitadam',
+  paper: { title: 'Tang et al. (2021)', url: 'https://arxiv.org/abs/2102.02888' },
+  tagline: 'Compress the momentum exchange to 1 bit per parameter — 26× less communication.',
+  insight: `<p>Distributed data-parallel training spends most of its time communicating gradients across workers. 1-bit Adam observes that <strong>Adam's momentum is the thing that actually needs syncing</strong>, and that momentum compresses surprisingly well to a single sign bit per parameter: $q_t = \\operatorname{sign}(m_t) \\cdot \\overline{|m_t|}$.</p>
+    <div class="callout"><div class="callout-title">Core Insight</div><p>After a short full-precision warmup, the second moment $v$ is <strong>frozen</strong> (it changes slowly anyway) and only the 1-bit quantized momentum is broadcast. A per-worker error-feedback accumulator $(m_t - q_t)$ carries the quantization residual forward, so no systematic bias accumulates. Communication drops from 32 bits to 1 bit per parameter per step.</p></div>
+    <p>Implemented in DeepSpeed, 1-bit Adam scaled BERT- and GPT-style training to hundreds of GPUs with negligible accuracy loss. It is the industrial successor to the academic SignSGD line.</p>`,
+  pros: ['26× communication reduction', 'Error feedback prevents quantization bias', 'Battle-tested in DeepSpeed', 'Compatible with large-batch schedules'],
+  cons: ['Needs full-precision warmup phase', 'Frozen v degrades on non-stationary objectives', 'Custom allreduce kernels required', 'Only pays off multi-GPU'],
+  updateRules: [
+    { label: 'Warmup (first T steps)', formula: '\\text{Full-precision Adam; freeze } v_t \\text{ at end}' },
+    { label: '1-bit quantized momentum', formula: 'q_t = \\operatorname{sign}(m_t + e_{t-1}) \\cdot \\overline{|m_t|}' },
+    { label: 'Error feedback', formula: 'e_t = m_t + e_{t-1} - q_t' },
+    { label: 'Update with frozen v', formula: '\\theta_{t+1} = \\theta_t - \\eta\\,q_t/(\\sqrt{v_{\\text{frozen}}}+\\varepsilon)' }
+  ],
+  hyperparams: [
+    { name: 'Learning rate', symbol: 'η', default: '3e-4', range: [1e-5, 0.01], description: 'Step size.' },
+    { name: 'Warmup steps', symbol: 'T', default: '15', range: [1, 50], description: 'Full-precision steps before 1-bit kicks in.' },
+    { name: 'β₁', symbol: 'β₁', default: '0.9', range: [0.8, 0.999], description: 'Momentum decay.' }
+  ],
+  pytorchCode: `class OneBitAdam:
+    def __init__(self, lr=3e-4, beta1=0.9, beta2=0.999, eps=1e-8, warmup=15):
+        self.lr = lr; self.b1 = beta1; self.b2 = beta2
+        self.eps = eps; self.warmup = warmup
+        self.m = 0; self.v = 0; self.t = 0
+        self.err = 0; self.v_frozen = None
+
+    def step(self, params, grad):
+        self.t += 1
+        self.m = self.b1 * self.m + (1 - self.b1) * grad
+        if self.t <= self.warmup:
+            # full-precision phase; track v, freeze at the end
+            self.v = self.b2 * self.v + (1 - self.b2) * grad ** 2
+            v_hat = self.v / (1 - self.b2 ** self.t)
+            m_hat = self.m / (1 - self.b1 ** self.t)
+            if self.t == self.warmup: self.v_frozen = v_hat
+            return params - self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
+        # 1-bit phase: quantize momentum to one sign bit
+        q = np.sign(self.m + self.err) * np.abs(self.m)
+        self.err = self.m + self.err - q
+        v = self.v_frozen if self.v_frozen is not None else self.v
+        return params - self.lr * q / (np.sqrt(v) + self.eps)`,
+  vizConfig: {
+    lossKey: 'noisy_bowl', demoParams: { eta: 0.05, beta1: 0.9, warmup: 15 }, startXY: [2.0, 2.0],
+    maxSteps: 250, animSpeed: 2,
+    insightSteps: [
+      { at: 0, text: 'Noisy bowl: 1-bit Adam starts in full-precision warmup (first ~15 steps).' },
+      { at: 15, text: 'v is now frozen. From here on, only the momentum SIGN is communicated — 1 bit per parameter.' },
+      { at: 40, text: 'Quantization error is fed back (e ← m + e − q), so no systematic drift accumulates.' },
+      { at: 120, text: 'Despite 1-bit momentum, convergence tracks full Adam — the compression is nearly free.' }
     ]
   }
 },

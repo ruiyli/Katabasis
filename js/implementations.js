@@ -591,6 +591,141 @@ IMPL.lbfgs = {
   }
 };
 
+// ─── Cautious AdamW (C-AdamW) ─────────────────────────────────────────
+// Liang et al. (2024): mask update where sign(update) ≠ sign(grad)
+IMPL.cadamw = {
+  init(p) { return { mx: 0, my: 0, vx: 0, vy: 0, t: 0 }; },
+  step(s, g, p) {
+    const b1 = p.beta1 || 0.9, b2 = p.beta2 || 0.999, eps = p.eps || 1e-8;
+    const wd = p.wd || 0.01;
+    const t = s.state.t + 1;
+    const mx = b1 * s.state.mx + (1 - b1) * g.gx;
+    const my = b1 * s.state.my + (1 - b1) * g.gy;
+    const vx = b2 * s.state.vx + (1 - b2) * g.gx * g.gx;
+    const vy = b2 * s.state.vy + (1 - b2) * g.gy * g.gy;
+    const mhx = bc(mx, b1, t), mhy = bc(my, b1, t);
+    const vhx = bc(vx, b2, t), vhy = bc(vy, b2, t);
+    // Raw Adam update direction
+    const ux = mhx / (Math.sqrt(vhx) + eps);
+    const uy = mhy / (Math.sqrt(vhy) + eps);
+    // Cautious mask: only update where update direction agrees with gradient
+    const maskX = (ux * g.gx > 0) ? 1 : 0;
+    const maskY = (uy * g.gy > 0) ? 1 : 0;
+    // Renormalize by mean mask to preserve effective LR
+    const mean = (maskX + maskY) / 2 || 1;
+    return {
+      x: s.x - p.eta * (maskX / mean * ux + wd * s.x),
+      y: s.y - p.eta * (maskY / mean * uy + wd * s.y),
+      state: { mx, my, vx, vy, t }
+    };
+  }
+};
+
+// ─── AdEMAMix ─────────────────────────────────────────────────────────
+// Pagliardini et al. (2024): slow + fast EMA momentum mixed
+IMPL.ademamix = {
+  init(p) { return { mx: 0, my: 0, m2x: 0, m2y: 0, vx: 0, vy: 0, t: 0 }; },
+  step(s, g, p) {
+    const b1  = p.beta1  || 0.9,   b2  = p.beta2  || 0.999;
+    const b3  = p.beta3  || 0.9999, alpha = p.alpha || 5.0;
+    const eps = p.eps || 1e-8;
+    const t = s.state.t + 1;
+    // Fast EMA (standard Adam m)
+    const mx = b1 * s.state.mx + (1 - b1) * g.gx;
+    const my = b1 * s.state.my + (1 - b1) * g.gy;
+    // Second moment
+    const vx = b2 * s.state.vx + (1 - b2) * g.gx * g.gx;
+    const vy = b2 * s.state.vy + (1 - b2) * g.gy * g.gy;
+    // Slow EMA (very high beta3, captures long-range momentum)
+    const m2x = b3 * s.state.m2x + (1 - b3) * g.gx;
+    const m2y = b3 * s.state.m2y + (1 - b3) * g.gy;
+    const mhx = bc(mx, b1, t), mhy = bc(my, b1, t);
+    const vhx = bc(vx, b2, t), vhy = bc(vy, b2, t);
+    // Mix: fast + alpha * slow
+    const nx_dir = mhx + alpha * m2x;
+    const ny_dir = mhy + alpha * m2y;
+    return {
+      x: s.x - p.eta * nx_dir / (Math.sqrt(vhx) + eps),
+      y: s.y - p.eta * ny_dir / (Math.sqrt(vhy) + eps),
+      state: { mx, my, m2x, m2y, vx, vy, t }
+    };
+  }
+};
+
+// ─── Lookahead ────────────────────────────────────────────────────────
+// Zhang et al. (2019): slow weights pull fast weights back every k steps
+IMPL.lookahead = {
+  init(p) {
+    // Inner optimizer state (Adam)
+    return { mx: 0, my: 0, vx: 0, vy: 0, t: 0, step: 0, sx: null, sy: null };
+  },
+  step(s, g, p) {
+    const k   = p.k   || 5;
+    const alpha = p.alpha || 0.5; // slow weight interpolation
+    const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+    const t = s.state.t + 1;
+    // Inner Adam step
+    const mx = b1 * s.state.mx + (1 - b1) * g.gx;
+    const my = b1 * s.state.my + (1 - b1) * g.gy;
+    const vx = b2 * s.state.vx + (1 - b2) * g.gx * g.gx;
+    const vy = b2 * s.state.vy + (1 - b2) * g.gy * g.gy;
+    const mhx = bc(mx, b1, t), mhy = bc(my, b1, t);
+    const vhx = bc(vx, b2, t), vhy = bc(vy, b2, t);
+    let nx = s.x - p.eta * mhx / (Math.sqrt(vhx) + eps);
+    let ny = s.y - p.eta * mhy / (Math.sqrt(vhy) + eps);
+    // Initialize slow weights on first step
+    const sx = s.state.sx !== null ? s.state.sx : s.x;
+    const sy = s.state.sy !== null ? s.state.sy : s.y;
+    const step = s.state.step + 1;
+    let nsx = sx, nsy = sy;
+    // Every k inner steps: interpolate slow ← slow + alpha*(fast - slow)
+    if (step % k === 0) {
+      nsx = sx + alpha * (nx - sx);
+      nsy = sy + alpha * (ny - sy);
+      nx = nsx; ny = nsy; // reset fast weights to slow
+    }
+    return { x: nx, y: ny, state: { mx, my, vx, vy, t, step, sx: nsx, sy: nsy } };
+  }
+};
+
+// ─── 1-bit Adam ───────────────────────────────────────────────────────
+// Tang et al. (2021): warmup phase with full Adam, then 1-bit compressed momentum
+IMPL.onebitadam = {
+  init(p) { return { mx: 0, my: 0, vx: 0, vy: 0, t: 0, errx: 0, erry: 0 }; },
+  step(s, g, p) {
+    const b1 = p.beta1 || 0.9, b2 = p.beta2 || 0.999, eps = p.eps || 1e-8;
+    const warmup = p.warmup || 15; // steps before switching to 1-bit
+    const t = s.state.t + 1;
+    const mx = b1 * s.state.mx + (1 - b1) * g.gx;
+    const my = b1 * s.state.my + (1 - b1) * g.gy;
+    const vx = b2 * s.state.vx + (1 - b2) * g.gx * g.gx;
+    const vy = b2 * s.state.vy + (1 - b2) * g.gy * g.gy;
+    const mhx = bc(mx, b1, t), mhy = bc(my, b1, t);
+    const vhx = bc(vx, b2, t), vhy = bc(vy, b2, t);
+    let ux, uy, errx = s.state.errx, erry = s.state.erry;
+    if (t <= warmup) {
+      // Warmup: full-precision Adam, freeze second moment after warmup
+      ux = mhx / (Math.sqrt(vhx) + eps);
+      uy = mhy / (Math.sqrt(vhy) + eps);
+    } else {
+      // 1-bit compression: quantize momentum to ±mean_abs, accumulate error
+      const scale_x = (Math.abs(mx) + 1e-12);
+      const scale_y = (Math.abs(my) + 1e-12);
+      const qx = (mx + errx >= 0 ? 1 : -1) * scale_x;
+      const qy = (my + erry >= 0 ? 1 : -1) * scale_y;
+      errx = mx + errx - qx;
+      erry = my + erry - qy;
+      ux = qx / (Math.sqrt(vhx) + eps);
+      uy = qy / (Math.sqrt(vhy) + eps);
+    }
+    return {
+      x: s.x - p.eta * ux,
+      y: s.y - p.eta * uy,
+      state: { mx, my, vx, vy, t, errx, erry }
+    };
+  }
+};
+
 // SAM (two-step: perturb then descend)
 IMPL.sam = {
   init(p) { return { phase: 0, pertX: 0, pertY: 0 }; },

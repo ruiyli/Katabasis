@@ -8,7 +8,7 @@
 
 ---
 
-Katabasis is an interactive visual guide to 33 deep learning optimizers — from plain SGD to Schedule-Free AdamW. Each optimizer is a different strategy for the same heroic task: navigate a treacherous loss surface, avoid the traps (saddle points, sharp minima, vanishing gradients), and reach the bottom.
+Katabasis is an interactive visual guide to **37 deep learning optimizers** — from plain SGD to 1-bit Adam. Each optimizer is a different strategy for the same heroic task: navigate a treacherous loss surface, avoid the traps (saddle points, sharp minima, vanishing gradients), and reach the bottom.
 
 **[Live Demo →](https://ruiyli.github.io/Katabasis)**
 
@@ -33,8 +33,8 @@ A **Compare** mode puts up to 8 optimizers on the same surface simultaneously so
 | Category | Optimizers |
 |----------|------------|
 | Classic First-Order | SGD, Momentum, Nesterov, AdaGrad, RMSProp, Adadelta, Adam, Nadam |
-| Adam Family | AMSGrad, AdamW, RAdam, AdaFactor, Adamax, AdaBelief, Yogi |
-| Large-Batch / Distributed | LARS, LAMB |
+| Adam Family | AMSGrad, AdamW, RAdam, AdaFactor, Adamax, AdaBelief, Yogi, Cautious AdamW, AdEMAMix, Lookahead |
+| Large-Batch / Distributed | LARS, LAMB, 1-bit Adam |
 | LLM Era | Lion, Adan, SOAP, Muon, Prodigy, Schedule-Free, LOMO, CAME |
 | Sign-Based | SignSGD / Signum |
 | Second-Order | Sophia, AdaHessian, Newton's Method, K-FAC, Shampoo, L-BFGS, SAM |

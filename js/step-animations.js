@@ -300,9 +300,48 @@ lomo: {
 
 came: {
   steps: [
-    { label: 'Gradient',         formula: 'g_t = \\nabla L(\\theta_t)', desc: 'Gradient as usual.', show: ['gradient'] },
-    { label: 'Factored v',       formula: 'V_t \\approx V_{r,t}V_{c,t}^\\top/V_{1,t}', desc: 'Like AdaFactor, factor the second moment to save memory: $V_t \\approx V_r V_c^T / V_1$. CAME adds a confidence mechanism on top of this factored estimate.', show: ['gradient','second_moment'] },
-    { label: 'Confidence',       formula: 'C_t = 1 - \\operatorname{RMS}(g_t^2-V_t)/(\\operatorname{RMS}(g_t^2)+\\varepsilon)', desc: 'Confidence $C_t \\in [0.3, 1]$. When $g_t^2 \\approx V_t$ (gradient matches the running estimate), confidence is high and we take a larger step; when $g_t^2 \\gg V_t$ (gradient surprised us), confidence is low and we scale back. This is AdaFactor with signal-to-noise awareness.', show: ['gradient','second_moment','update'] }
+    { label: 'Gradient',   formula: 'g_t = \\nabla L(\\theta_t)', desc: 'Gradient as usual. CAME also needs the factored second moment from AdaFactor.', show: ['gradient'] },
+    { label: 'Factored v', formula: 'V_t \\approx V_{r,t}V_{c,t}^\\top/V_{1,t}', desc: 'Like AdaFactor, factor the second moment to save memory: $V_t \\approx V_r V_c^T / V_1$. CAME adds a confidence mechanism on top of this factored estimate.', show: ['gradient','second_moment'] },
+    { label: 'Confidence', formula: 'C_t = 1 - \\operatorname{RMS}(g_t^2-V_t)/(\\operatorname{RMS}(g_t^2)+\\varepsilon)', desc: 'Confidence $C_t \\in [0.3, 1]$. When $g_t^2 \\approx V_t$ (gradient matches the running estimate), confidence is high and we take a larger step; when $g_t^2 \\gg V_t$ (gradient surprised us), confidence is low and we scale back. This is AdaFactor with signal-to-noise awareness.', show: ['gradient','second_moment','update'] }
+  ]
+},
+
+// ── New optimizers ──────────────────────────────────────────────────────
+
+cadamw: {
+  steps: [
+    { label: 'Gradient',      formula: 'g_t = \\nabla L(\\theta_t)', desc: 'Standard gradient.', show: ['gradient'] },
+    { label: 'Adam Moments',  formula: 'm_t = \\beta_1 m_{t-1}+(1-\\beta_1)g_t,\\quad v_t = \\beta_2 v_{t-1}+(1-\\beta_2)g_t^2', desc: 'Standard Adam first and second moments.', show: ['gradient','momentum'] },
+    { label: 'Bias Correction', formula: '\\hat{m}_t,\\hat{v}_t', desc: 'Bias-correct both moments.', show: ['gradient','momentum','second_moment'] },
+    { label: 'Cautious Mask', formula: '\\operatorname{mask} = \\mathbb{1}[u_t \\odot g_t > 0],\\quad u_t = \\hat{m}_t/(\\sqrt{\\hat{v}_t}+\\varepsilon)', desc: 'Zero out the update wherever Adam\'s direction and the raw gradient point opposite ways. If update and gradient agree in sign (the step is consistent with what we just measured), the mask is 1. If they disagree (momentum is fighting the current gradient), the mask is 0 — we skip that coordinate.', show: ['gradient','momentum','second_moment','corrected'] },
+    { label: 'Update',        formula: '\\theta_{t+1} = \\theta_t - \\eta\\,\\dfrac{\\operatorname{mask}\\odot u_t}{\\overline{\\operatorname{mask}}}', desc: 'Apply the masked, renormalized update with decoupled weight decay. Dividing by $\\bar{m}$ (mean mask fraction) keeps the effective learning rate unchanged — masked-out coordinates don\'t shrink the total step size for everyone else.', show: ['gradient','momentum','second_moment','corrected','update'] }
+  ]
+},
+
+ademamix: {
+  steps: [
+    { label: 'Gradient',      formula: 'g_t = \\nabla L(\\theta_t)', desc: 'Gradient as usual.', show: ['gradient'] },
+    { label: 'Fast Moment',   formula: 'm_t = \\beta_1 m_{t-1} + (1-\\beta_1)\\,g_t', desc: 'Standard Adam fast EMA ($\\beta_1 \\approx 0.9$, ~10-step memory). This is the same $m$ as plain Adam.', show: ['gradient','momentum'] },
+    { label: 'Slow Moment',   formula: 'm^{(2)}_t = \\beta_3 m^{(2)}_{t-1} + (1-\\beta_3)\\,g_t', desc: '$\\beta_3 = 0.9999$ means a ~10,000-step memory. The slow EMA essentially integrates every gradient seen since training began. It starts near zero and grows to encode the long-run drift direction — information that the fast EMA continuously discards.', show: ['gradient','momentum','second_moment'] },
+    { label: 'Second Moment', formula: 'v_t = \\beta_2 v_{t-1} + (1-\\beta_2)\\,g_t^2', desc: 'Variance estimate (same as Adam). Bias-corrected $\\hat{v}_t$.', show: ['gradient','momentum','second_moment','corrected'] },
+    { label: 'Mixed Update',  formula: '\\theta_{t+1} = \\theta_t - \\eta\\,\\dfrac{\\hat{m}_t + \\alpha\\,m^{(2)}_t}{\\sqrt{\\hat{v}_t}+\\varepsilon}', desc: 'The update direction is fast momentum + $\\alpha \\times$ slow momentum. $\\alpha$ is typically annealed from 0 to 5 so the slow EMA has time to warm up before contributing. Result: a gradient direction that "remembers" both short-term and long-term history.', show: ['gradient','momentum','second_moment','corrected','update'] }
+  ]
+},
+
+lookahead: {
+  steps: [
+    { label: 'Inner Step',    formula: '\\theta_{t,i+1} = \\operatorname{InnerOpt}(\\theta_{t,i}),\\; i = 1\\dots k', desc: 'Run the inner optimizer (here, Adam) for $k$ fast steps. The fast weights $\\theta$ explore freely — they may overshoot, oscillate, or find a local descent direction. The slow weights $\\phi$ do not move during this phase.', show: ['gradient'] },
+    { label: 'Slow Sync',     formula: '\\phi_{t+1} = \\phi_t + \\alpha\\,(\\theta_{t,k} - \\phi_t)', desc: 'Every $k$ steps, the slow weights take a small step toward where the fast weights ended up: $\\phi \\leftarrow \\phi + \\alpha(\\theta_k - \\phi)$. With $\\alpha=0.5$, the slow point moves halfway. If the $k$ inner steps landed in a consistently good direction, $\\phi$ follows. If they oscillated wildly, the net $\\theta_k - \\phi$ is small and $\\phi$ barely moves.', show: ['gradient','lookahead'] },
+    { label: 'Reset & Repeat', formula: '\\theta_{t+1,0} = \\phi_{t+1}', desc: 'Fast weights are reset to the slow point before the next $k$ inner steps begin. This is what gives Lookahead its stability: exploration is bounded — the fast weights can never stray more than a few inner steps from the slow anchor.', show: ['gradient','lookahead','update'] }
+  ]
+},
+
+onebitadam: {
+  steps: [
+    { label: 'Warmup Phase',   formula: 't \\leq T_{\\text{warm}}:\\; \\text{full Adam},\\; v_T\\text{ frozen at step }T', desc: 'For the first $T$ steps (typically 15–20), run standard full-precision Adam. At the end of warmup, the second moment $v_T$ is frozen — it won\'t be updated again. This gives $v$ time to stabilize so the frozen value is a reliable curvature estimate.', show: ['gradient'] },
+    { label: '1-bit Quantize', formula: 'q_t = \\operatorname{sign}(m_t + e_{t-1})\\cdot\\overline{|m_t|}', desc: 'Quantize the momentum to 1 bit: the sign tells direction, the scale factor $\\overline{|m_t|}$ preserves magnitude. The error-feedback accumulator $e$ carries the quantization residual forward so systematic bias never accumulates. This is what lets 1-bit compression work without accuracy loss.', show: ['gradient','momentum'] },
+    { label: 'Error Feedback', formula: 'e_t = m_t + e_{t-1} - q_t', desc: 'Store the difference between the full-precision momentum and its 1-bit approximation. At the next step this residual is added back before re-quantizing, ensuring no gradient information is permanently lost. The error buffer is per-worker and never communicated.', show: ['gradient','momentum','second_moment'] },
+    { label: 'Update',         formula: '\\theta_{t+1} = \\theta_t - \\eta\\,q_t/(\\sqrt{v_{\\text{frozen}}}+\\varepsilon)', desc: 'Step with the 1-bit momentum and frozen $v$. Only $q_t$ (1 bit/param) is communicated across workers — not the 32-bit gradient. At 1000 GPUs this means 26× less bandwidth, allowing much larger effective batch sizes without communication bottleneck.', show: ['gradient','momentum','second_moment','update'] }
   ]
 },
 

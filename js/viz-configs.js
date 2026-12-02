@@ -313,5 +313,45 @@ sam: {
     { at: 200, text: 'Flat minima generalize better than sharp ones. SAM costs 2× compute for better generalization.' },
   ]
 },
+cadamw: {
+  lossKey: 'rosenbrock_easy', animSpeed: 2, maxSteps: 400,
+  demoParams: { eta: 0.05, beta1: 0.9, beta2: 0.999, eps: 1e-8, wd: 0.01 }, startXY: [-1.0, 0.3],
+  insightSteps: [
+    { at: 0, text: 'Cautious AdamW: same as AdamW but with a sign-agreement mask applied each step.' },
+    { at: 15, text: 'Mask = 1 where update and gradient agree in direction; 0 where they conflict.' },
+    { at: 60, text: '~30–50% of coordinates are zeroed per step, pruning oscillatory momentum.' },
+    { at: 200, text: 'Smoother descent — no wasted steps fighting the current gradient signal.' },
+  ]
+},
+ademamix: {
+  lossKey: 'rosenbrock_easy', animSpeed: 2, maxSteps: 400,
+  demoParams: { eta: 0.02, beta1: 0.9, beta2: 0.999, beta3: 0.9999, alpha: 2 }, startXY: [-1.0, 0.3],
+  insightSteps: [
+    { at: 0, text: 'AdEMAMix: fast EMA (β₁=0.9) for direction, slow EMA (β₃=0.9999) for long-range drift.' },
+    { at: 20, text: 'Early steps: slow EMA is near zero, behavior is indistinguishable from Adam.' },
+    { at: 100, text: 'The slow EMA has stabilized — it now contributes a consistent long-horizon direction.' },
+    { at: 250, text: 'Two-timescale momentum reaches the minimum faster than single-timescale Adam.' },
+  ]
+},
+lookahead: {
+  lossKey: 'himmelblau', animSpeed: 2, maxSteps: 300,
+  demoParams: { eta: 0.05, alpha: 0.5, k: 5 }, startXY: [-2.0, 3.5],
+  insightSteps: [
+    { at: 0, text: 'Lookahead: fast weights (θ) explore; slow weights (φ) stabilize every k=5 steps.' },
+    { at: 20, text: 'Fast weights run 5 inner Adam steps, potentially overshooting or oscillating.' },
+    { at: 60, text: 'Sync: φ ← φ + α(θ−φ). Fast weights reset to φ — variance filtered out.' },
+    { at: 180, text: 'The slow trajectory is markedly smoother than raw Adam on this multi-modal surface.' },
+  ]
+},
+onebitadam: {
+  lossKey: 'noisy_bowl', animSpeed: 2, maxSteps: 250,
+  demoParams: { eta: 0.05, beta1: 0.9, beta2: 0.999, eps: 1e-8, warmup: 15 }, startXY: [2.0, 2.0],
+  insightSteps: [
+    { at: 0, text: '1-bit Adam: full-precision warmup for the first ~15 steps to stabilize v.' },
+    { at: 15, text: 'v is now frozen. From here, only the sign of momentum is communicated — 1 bit/param.' },
+    { at: 50, text: 'Error feedback (e ← m + e − q) prevents quantization bias from accumulating.' },
+    { at: 150, text: 'Despite 1-bit momentum, convergence tracks full Adam closely. 26× less communication.' },
+  ]
+},
 
 };

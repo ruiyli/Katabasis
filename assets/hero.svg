@@ -451,5 +451,5 @@
 
   <!-- Footnote caption -->
   <text x="1374" y="468" font-family="'Courier New', monospace" font-size="9.5"
-        fill="#243a6a" text-anchor="end" letter-spacing="0.5">33 optimizers · 12 loss surfaces · interactive</text>
+        fill="#243a6a" text-anchor="end" letter-spacing="0.5">37 optimizers · 12 loss surfaces · interactive</text>
 </svg>
