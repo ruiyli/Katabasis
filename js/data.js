@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   data.js — Optimizer Zoo
+   data.js — Katabasis
    All 37 optimizer definitions: metadata, insight, math, pros/cons
    ══════════════════════════════════════════════════════════════════════ */
 
@@ -756,7 +756,7 @@ const OPTIMIZERS = [
     lossKey: 'sign_landscape', demoParams: { eta: 0.3, beta1: 0.9, beta2: 0.99, wd: 0.05 }, startXY: [2.5, 2.5],
     maxSteps: 80, animSpeed: 2,
     insightSteps: [
-      { at: 0, text: 'Log-sum bowl: gradient magnitude shrinks near the edges. Normal SGD would stall here.' },
+      { at: 0, text: 'Double well: two equal minima at (±1,0). Lion uses only the sign of its EMA — ignores gradient magnitude.' },
       { at: 4, text: 'Every Lion step is exactly ±η regardless of gradient magnitude — uniform step geometry.' },
       { at: 15, text: 'Only one momentum buffer (m) vs Adam\'s two (m,v). ~50% less optimizer memory.' },
       { at: 40, text: 'Sign-based updates converge reliably even where gradients are near-zero.' }
@@ -989,7 +989,7 @@ class Signum:
     lossKey: 'sign_landscape', demoParams: { eta: 0.15, beta: 0.9 }, startXY: [2.5, 2.5],
     maxSteps: 80, animSpeed: 2,
     insightSteps: [
-      { at: 0, text: 'Log-sum bowl: gradients flatten far from origin.' },
+      { at: 0, text: 'Double well: two minima at (±1,0). SignSGD takes only the sign — every step is exactly ±η.' },
       { at: 3, text: 'SignSGD ignores gradient magnitude completely — only direction matters.' },
       { at: 20, text: 'Every step is ±η — constant step size regardless of loss curvature.' },
       { at: 50, text: 'Converges reliably. Each update is 1 bit per parameter — extreme compression.' }

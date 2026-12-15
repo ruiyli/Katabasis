@@ -168,10 +168,10 @@ lion: {
   lossKey: 'double_well', animSpeed: 2, maxSteps: 500,
   demoParams: { eta: 0.02, beta1: 0.9, beta2: 0.99, wd: 0.0 }, startXY: [2.0, 1.5],
   insightSteps: [
-    { at: 0, text: 'Lion: discovered by program search. Only sign(EMA) — no gradient magnitude.' },
+    { at: 0, text: 'Double well: two equal minima at (±1,0). Lion discovered by program search — only sign(EMA).' },
     { at: 20, text: 'Every step is exactly ±η. The EMA m smooths direction; sign clamps magnitude.' },
     { at: 100, text: 'Memory: one buffer (m) vs Adam\'s two (m, v). Saves ~50% optimizer memory at scale.' },
-    { at: 300, text: 'Sign-based methods oscillate ±η near convergence — the chart shows the smoothed trend.' },
+    { at: 300, text: 'Sign-based steps oscillate ±η near convergence — the chart shows the smoothed trend.' },
   ]
 },
 sophia: {
@@ -261,7 +261,7 @@ signsgd: {
   lossKey: 'double_well', animSpeed: 3, maxSteps: 600,
   demoParams: { eta: 0.005, beta: 0.95 }, startXY: [2.0, 1.5],
   insightSteps: [
-    { at: 0, text: 'SignSGD: step = −η·sign(EMA). Every update is exactly ±η — ignores gradient magnitude.' },
+    { at: 0, text: 'Double well: two minima at (±1,0). SignSGD takes only the sign of the EMA — ±η per step.' },
     { at: 30, text: 'Scale-invariant: no exploding/vanishing gradients. 1 bit per parameter — extreme compression.' },
     { at: 200, text: 'Tiny η needed: sign can\'t converge faster than η per step. Lion\'s direct predecessor.' },
     { at: 400, text: 'Small oscillation near minimum (~±η) — sign methods never exactly converge but get very close.' },

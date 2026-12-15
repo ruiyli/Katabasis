@@ -28,7 +28,7 @@ A **Compare** mode puts up to 8 optimizers on the same surface simultaneously so
 
 ---
 
-## The 33 optimizers
+## The 37 optimizers
 
 | Category | Optimizers |
 |----------|------------|
@@ -59,7 +59,7 @@ A **Compare** mode puts up to 8 optimizers on the same surface simultaneously so
 No build step. Clone and open directly in a browser:
 
 ```bash
-git clone https://github.com/your-username/Katabasis.git
+git clone https://github.com/ruiyli/Katabasis.git
 cd Katabasis/optimizer-zoo
 open index.html        # macOS
 # or: python -m http.server 8000

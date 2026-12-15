@@ -348,7 +348,7 @@ const LOSS_FUNCTIONS = {
     name: 'Bowl with Side Pit',
     description: 'f = x²+y² + 3·exp(−2((x−1.5)²+y²)) — bowl with a local pit offset to the side.',
     domain: { x: [-2.5, 2.5], y: [-2.5, 2.5] },
-    minima: [{ x: 0, y: 0, label: 'global' }, { x: 1.5, y: 0, label: 'local' }],
+    minima: [{ x: 0, y: 0, label: 'local' }, { x: 1.5, y: 0, label: 'global' }],
     start: { x: 2.0, y: 1.5 },
     f(x, y) {
       const pit = 3 * Math.exp(-2 * ((x-1.5)**2 + y*y));

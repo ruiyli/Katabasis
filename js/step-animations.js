@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   step-animations.js — Step-by-step animation configs for all 33 optimizers
+   step-animations.js — Step-by-step animation configs for all 37 optimizers
    show arrays are cumulative: each step adds one new visual key.
    Last step always includes 'update'.
    ══════════════════════════════════════════════════════════════════════ */

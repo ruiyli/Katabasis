@@ -323,7 +323,8 @@ class CompareViz3D {
   _defaultParams(opt) {
     const p = { eta: 0.001, beta1: 0.9, beta2: 0.999, eps: 1e-8, rho: 0.9, beta: 0.9, mu: 0.9 };
     if (opt.hyperparams) opt.hyperparams.forEach(h => {
-      const map = { 'η':'eta','β₁':'beta1','β₂':'beta2','ε':'eps','ρ':'rho','β':'beta','μ':'mu','λ':'wd' };
+      const map = { 'η':'eta','β₁':'beta1','β₂':'beta2','ε':'eps','ρ':'rho','β':'beta','μ':'mu','λ':'wd',
+                    'α':'alpha','β₃':'beta3','T':'warmup','k':'k','ε₁':'eps' };
       const k = map[h.symbol] || h.symbol;
       if (h.default) p[k] = parseFloat(h.default);
     });

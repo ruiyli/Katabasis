@@ -324,7 +324,8 @@ const app = (() => {
 
   function paramKey(sym) {
     const map = { 'η': 'eta', 'β₁': 'beta1', 'β₂': 'beta2', 'ε': 'eps', 'ρ': 'rho',
-                  'β': 'beta', 'μ': 'mu', 'λ': 'wd', 'α': 'alpha' };
+                  'β': 'beta', 'μ': 'mu', 'λ': 'wd', 'α': 'alpha',
+                  'β₃': 'beta3', 'T': 'warmup', 'k': 'k', 'ε₁': 'eps' };
     return map[sym] || sym;
   }
 

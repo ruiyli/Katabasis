@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   implementations.js — JS step functions for all 33 optimizers
+   implementations.js — JS step functions for all 37 optimizers
    Each returns { x, y, state, loss, done } per step
    State is an opaque object carrying optimizer-specific memory.
    ══════════════════════════════════════════════════════════════════════ */
@@ -293,9 +293,9 @@ IMPL.lars = {
   step(s, g, p) {
     const wNorm = Math.sqrt(s.x * s.x + s.y * s.y) + 1e-12;
     const gNorm = Math.sqrt(g.gx * g.gx + g.gy * g.gy) + 1e-12;
-    const trust = p.eta * wNorm / (gNorm + (p.wd || 5e-4) * wNorm);
-    const vx = (p.mu || 0.9) * s.state.vx + trust * (g.gx + (p.wd || 5e-4) * s.x);
-    const vy = (p.mu || 0.9) * s.state.vy + trust * (g.gy + (p.wd || 5e-4) * s.y);
+    const trust = p.eta * wNorm / (gNorm + (p.wd || p.beta || 5e-4) * wNorm);
+    const vx = (p.mu || 0.9) * s.state.vx + trust * (g.gx + (p.wd || p.beta || 5e-4) * s.x);
+    const vy = (p.mu || 0.9) * s.state.vy + trust * (g.gy + (p.wd || p.beta || 5e-4) * s.y);
     return { x: s.x - vx, y: s.y - vy, state: { vx, vy } };
   }
 };
@@ -360,7 +360,7 @@ IMPL.sophia = {
 IMPL.adan = {
   init(p) { return { mx: 0, my: 0, vx: 0, vy: 0, nx: 0.01, ny: 0.01, pgx: 0, pgy: 0, t: 0 }; },
   step(s, g, p) {
-    const b1 = 0.98, b2 = 0.108, b3 = 0.99, eps = 1e-8;
+    const b1 = p.beta1 || 0.98, b2 = p.beta2 || 0.108, b3 = p.beta3 || 0.99, eps = 1e-8;
     const { mx, my, vx, vy, nx, ny, pgx, pgy, t: tp } = s.state;
     const t = tp + 1;
     const dgx = g.gx - pgx, dgy = g.gy - pgy;
@@ -519,7 +519,7 @@ IMPL.newton = {
     const fxx = (f(s.x + h, s.y) - 2 * f0 + f(s.x - h, s.y)) / (h * h);
     const fyy = (f(s.x, s.y + h) - 2 * f0 + f(s.x, s.y - h)) / (h * h);
     const fxy = (f(s.x + h, s.y + h) - f(s.x + h, s.y - h) - f(s.x - h, s.y + h) + f(s.x - h, s.y - h)) / (4 * h * h);
-    const lam = p.lam || 1e-4;
+    const lam = p.lam || p.wd || 1e-4;
     const H00 = fxx + lam, H11 = fyy + lam, H01 = fxy;
     const det = H00 * H11 - H01 * H01;
     if (Math.abs(det) < 1e-12) return IMPL.sgd.step(s, g, p);
@@ -691,10 +691,10 @@ IMPL.lookahead = {
 // ─── 1-bit Adam ───────────────────────────────────────────────────────
 // Tang et al. (2021): warmup phase with full Adam, then 1-bit compressed momentum
 IMPL.onebitadam = {
-  init(p) { return { mx: 0, my: 0, vx: 0, vy: 0, t: 0, errx: 0, erry: 0 }; },
+  init(p) { return { mx: 0, my: 0, vx: 0, vy: 0, t: 0, errx: 0, erry: 0, vfx: null, vfy: null }; },
   step(s, g, p) {
     const b1 = p.beta1 || 0.9, b2 = p.beta2 || 0.999, eps = p.eps || 1e-8;
-    const warmup = p.warmup || 15; // steps before switching to 1-bit
+    const warmup = p.warmup || 15;
     const t = s.state.t + 1;
     const mx = b1 * s.state.mx + (1 - b1) * g.gx;
     const my = b1 * s.state.my + (1 - b1) * g.gy;
@@ -703,25 +703,29 @@ IMPL.onebitadam = {
     const mhx = bc(mx, b1, t), mhy = bc(my, b1, t);
     const vhx = bc(vx, b2, t), vhy = bc(vy, b2, t);
     let ux, uy, errx = s.state.errx, erry = s.state.erry;
+    // Freeze v at end of warmup
+    let vfx = s.state.vfx, vfy = s.state.vfy;
+    if (t === warmup) { vfx = vhx; vfy = vhy; }
     if (t <= warmup) {
-      // Warmup: full-precision Adam, freeze second moment after warmup
+      // Warmup: full-precision Adam
       ux = mhx / (Math.sqrt(vhx) + eps);
       uy = mhy / (Math.sqrt(vhy) + eps);
     } else {
-      // 1-bit compression: quantize momentum to ±mean_abs, accumulate error
-      const scale_x = (Math.abs(mx) + 1e-12);
-      const scale_y = (Math.abs(my) + 1e-12);
-      const qx = (mx + errx >= 0 ? 1 : -1) * scale_x;
-      const qy = (my + erry >= 0 ? 1 : -1) * scale_y;
+      // 1-bit compression: shared scale = mean(|mx|, |my|), accumulate error
+      const scale = (Math.abs(mx) + Math.abs(my)) / 2 + 1e-12;
+      const qx = (mx + errx >= 0 ? 1 : -1) * scale;
+      const qy = (my + erry >= 0 ? 1 : -1) * scale;
       errx = mx + errx - qx;
       erry = my + erry - qy;
-      ux = qx / (Math.sqrt(vhx) + eps);
-      uy = qy / (Math.sqrt(vhy) + eps);
+      const denom_x = Math.sqrt((vfx !== null ? vfx : vhx)) + eps;
+      const denom_y = Math.sqrt((vfy !== null ? vfy : vhy)) + eps;
+      ux = qx / denom_x;
+      uy = qy / denom_y;
     }
     return {
       x: s.x - p.eta * ux,
       y: s.y - p.eta * uy,
-      state: { mx, my, vx, vy, t, errx, erry }
+      state: { mx, my, vx, vy, t, errx, erry, vfx, vfy }
     };
   }
 };
